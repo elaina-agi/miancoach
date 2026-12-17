@@ -1,11 +1,11 @@
-# MianCoach 沿用旧项目名/容器/数据卷,避免改名后误连新空库。
-name: baguwen-rag
+# 本地开发编排改名为 miancoach，显式复用原数据库卷以保留全部数据。
+name: miancoach
 
-# 只跑数据库;后端/前端本机跑,便于断点调试。命名全带 baguwen 前缀,避免与其它项目(counseling 等)撞车。
+# 只跑数据库；前后端本机运行，数据库账号、库名和端口保持兼容。
 services:
   pg:
     image: pgvector/pgvector:pg16
-    container_name: baguwen-pg
+    container_name: miancoach-pg
     restart: unless-stopped
     environment:
       POSTGRES_DB: baguwen_rag
@@ -23,3 +23,5 @@ services:
 
 volumes:
   baguwen_pgdata:
+    external: true
+    name: baguwen-rag_baguwen_pgdata

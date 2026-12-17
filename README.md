@@ -127,7 +127,7 @@ python -m venv .venv
 docker compose up -d
 ```
 
-默认容器为 `baguwen-pg`，宿主机端口为 `15432`。后端启动时由 Flyway 执行数据库迁移。
+默认容器为 `miancoach-pg`，宿主机端口为 `15432`。后端启动时由 Flyway 执行数据库迁移。
 
 ### 4. 启动后端
 
@@ -177,7 +177,7 @@ pnpm dev
 初始管理员需要在数据库中手动设置。将下方邮箱替换为已注册账号的邮箱：
 
 ```bash
-docker exec -it baguwen-pg psql -U baguwen -d baguwen_rag -c "UPDATE app_user SET role = 'ADMIN' WHERE email = '<你的邮箱>';"
+docker exec -it miancoach-pg psql -U baguwen -d baguwen_rag -c "UPDATE app_user SET role = 'ADMIN' WHERE email = '<你的邮箱>';"
 ```
 
 若修改了数据库用户或数据库名，请同步调整命令。设置后重新登录，头像菜单中将出现「管理后台」。后续可在用户管理中设置其他管理员。
@@ -212,7 +212,8 @@ docker exec -it baguwen-pg psql -U baguwen -d baguwen_rag -c "UPDATE app_user SE
 对外品牌使用 **MianCoach**，仓库使用 `miancoach`，前后端包名为 `miancoach-web` / `miancoach-server`。本次改名不需要重新建库、重新索引或删除任何数据。
 
 - **旧克隆**：执行 `git remote set-url origin https://github.com/elaina-agi/miancoach.git`。本地目录可以继续用旧名字；若要改成 `miancoach`，先停止该目录中的前后端进程、关闭 IDE，再从父目录重命名并重新打开。不要边运行边移动目录。
-- **已有部署**：保留 `BAGUWEN_*` 环境变量、`baguwen_rag` 数据库、Compose 项目名、容器和数据卷名。特别不要改 Compose 顶层 `name`、原有 `-p` 参数或执行 `down -v`，否则可能使用另一套空数据卷。
+- **本地数据库编排**：项目名为 `miancoach`，容器名为 `miancoach-pg`；显式复用外部数据卷 `baguwen-rag_baguwen_pgdata`。已有数据卷的机器仍可直接执行 `docker compose up -d`。新机器需先执行 `docker volume create baguwen-rag_baguwen_pgdata`；恢复旧数据时，应先还原数据再启动数据库，不要误用空卷。
+- **已有生产部署**：`compose.prod.yml` 保留旧项目名；`BAGUWEN_*` 环境变量、`baguwen_rag` 数据库和生产数据卷名继续兼容。不要直接改生产 Compose 顶层 `name`、原有 `-p` 参数或执行 `down -v`，否则可能使用另一套空数据卷。
 - **镜像名称**：GitHub 仓库改名不代表 GHCR 镜像自动改名或重定向。新 CI 会发布 `miancoach-server/web`，并对原仓库继续发布 `baguwen-rag-server/web` 兼容别名；需要先提交并运行该 CI，新名称才有可拉取的产物。
 - **JAR 名称**：源码构建产物改为 `target/miancoach-server-0.1.0.jar`；容器内仍叫 `app.jar`。若服务器直接用 `java -jar` 启动，更新脚本中的 JAR 路径；本地旧 JAR 不是新版程序。
 - **不改旧迁移**：已经发布的 Flyway SQL 不因品牌改名而重写，避免 checksum 校验失败。Java 包名 `com.autumn.rag`、浏览器 `miancoach-*` 存储键与重建锁标识保持兼容。
